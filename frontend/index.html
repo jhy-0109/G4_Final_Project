@@ -118,6 +118,12 @@ window.addEventListener("message",event=>{
   if (event.source!==window.parent || event.data?.type!=="streamlit:render") return;
   const args=event.data.args;
   lessons=args.documents;
+  if (typeof args.initial_page === "string" &&
+      Object.hasOwn(labels, args.initial_page) &&
+      args.initial_page !== lastRequestedPage) {
+    lastRequestedPage = args.initial_page;
+    openPage(args.initial_page);
+  }
   if(pending && args.acknowledged===pending.id){
     if(!args.notice)for(const [key,value] of Object.entries(pending.snapshots||{})){
       lastSaved[key]=JSON.stringify(value);
@@ -151,6 +157,7 @@ $("logout").onclick=()=>{
 window.setInterval(saveProgress,8000);
 const frames = new Map();
 let current = "";
+let lastRequestedPage = "";
 
 
 function openPage(key, view) {
