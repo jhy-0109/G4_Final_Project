@@ -155,7 +155,21 @@ def lesson_document(key):
 
 
 def select_page(key, *, lesson=None):
-    st.session_state.birthday_page = (key, lesson)
+    """Route Streamlit's automatically generated multipage entries to the main app.
+
+    The learning interface itself is rendered by the component in app.py; the
+    files under pages/ are navigation entry points, not independent page UIs.
+    """
+    allowed_pages = {
+        "home", "introduction", "vocabulary", "grammar",
+        "activity1", "activity2", "review",
+    }
+    if key not in allowed_pages:
+        st.error("요청한 학습 페이지를 찾을 수 없습니다.")
+        return
+
+    st.query_params["page"] = key
+    st.switch_page("app.py")
 
 
 def teacher(engine):
