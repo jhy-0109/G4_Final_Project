@@ -155,21 +155,40 @@ def lesson_document(key):
 
 
 def select_page(key, *, lesson=None):
-    """Route Streamlit's automatically generated multipage entries to the main app.
+    """Compatibility helper for older callers; pages now render directly."""
+    st.session_state.birthday_page = (key, lesson)
 
-    The learning interface itself is rendered by the component in app.py; the
-    files under pages/ are navigation entry points, not independent page UIs.
-    """
-    allowed_pages = {
-        "home", "introduction", "vocabulary", "grammar",
-        "activity1", "activity2", "review",
+
+def render_multipage(key):
+    """Render the requested Streamlit multipage entry as its own screen."""
+    st.set_page_config(page_title="Birthday English", page_icon="🎂", layout="wide")
+    page_documents = {
+        "home": None,
+        "introduction": None,
+        "vocabulary": lesson_document("vocabulary"),
+        "grammar": lesson_document("grammar"),
+        "activity1": lesson_document("activity1"),
+        "activity2": lesson_document("activity2"),
+        "review": None,
     }
-    if key not in allowed_pages:
-        st.error("요청한 학습 페이지를 찾을 수 없습니다.")
+    routes = {
+        "home": "pages/0_Home.py",
+        "introduction": "pages/1_Instruction.py",
+        "vocabulary": "pages/2_Vocabulary.py",
+        "grammar": "pages/3_Grammar.py",
+        "activity1": "pages/4_Activity_1_Speaking.py",
+        "activity2": "pages/5_Activity_2_Reading_Writing.py",
+        "review": "pages/6_Review.py",
+    }
+    if key not in routes:
+        st.error("요청한 페이지를 찾을 수 없습니다.")
         return
 
-    st.query_params["page"] = key
-    st.switch_page("app.py")
+    engine = database(setting("DATABASE_URL").strip() or "sqlite:///" + str(ROOT / "birthday.sqlite3"))
+    if st.query_params.get("teacher") == "1":
+        teacher(engine)
+        return
+    student_app(engine, key, page_documents[key], routes)
 
 
 def teacher(engine):
