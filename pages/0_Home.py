@@ -1,5 +1,5 @@
 """Home."""
 
-from birthday_common import select_page
+from birthday_common import render_multipage
 
-select_page("home")
+render_multipage("home")
