@@ -7629,7 +7629,16 @@ def student_app(engine):
             key="save_writing_pdf",
         )
 
+    requested_page = st.query_params.get("page", "home")
+    valid_pages = {
+        "home", "introduction", "vocabulary", "grammar",
+        "activity1", "activity2", "review",
+    }
+    if requested_page not in valid_pages:
+        requested_page = "home"
+
     event = hub(documents=documents, student=student,
+                initial_page=requested_page,
                 saved_metrics=student_snapshots(engine, student),
                 notice=st.session_state.get("notice", ""),
                 acknowledged=st.session_state.get("event_id"),
